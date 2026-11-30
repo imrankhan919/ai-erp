@@ -41,10 +41,10 @@ export async function rotateRefreshToken(oldToken, req) {
         throw new ApiError(401, 'Refresh token galat ya expire hai');
     }
     const stored = await RefreshToken.findOne({ tokenHash: sha256(oldToken) });
-    if (!stored) throw new ApiError(401, 'Refresh token pehchana nahi gaya');
+    if (!stored) throw new ApiError(401, 'Refresh token not recognised!');
     if (stored.revokedAt) {
         await RefreshToken.updateMany({ user: stored.user, revokedAt: null }, { revokedAt: new Date() });
-        throw new ApiError(401, 'Token reuse detect hua - sab sessions logout kar diye gaye');
+        throw new ApiError(401, 'Token reuse deteded! You haveen logged out from everywhere!');
     }
     const user = await User.findById(stored.user);
     if (!user || !user.isActive) throw new ApiError(401, 'User inactive hai');
