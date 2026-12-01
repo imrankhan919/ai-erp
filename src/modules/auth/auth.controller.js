@@ -1,11 +1,13 @@
+import crypto from 'node:crypto'
 import { asyncHandler } from '../../utils/asyncHandler.js';
 import { ApiError } from '../../utils/ApiError.js';
 import { ok, created } from '../../utils/respond.js';
 import { need } from '../../utils/validate.js';
 import { User, hashPassword } from '../users/user.model.js';
-import { issueTokenPair, revokeAllSessions, rotateRefreshToken, signAccessToken } from './token.service.js';
+import { issueTokenPair, revokeAllSessions, rotateRefreshToken, sha256, signAccessToken } from './token.service.js';
 import { RefreshToken } from './refreshToken.model.js';
 import { PasswordReset } from './passwordReset.model.js';
+import { env } from "../../config/env.js"
 // POST /api/auth/setup -> sirf PEHLA user (super admin). Baad me 403.
 
 

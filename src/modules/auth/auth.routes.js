@@ -17,7 +17,7 @@ router.get('/sessions', authenticate, c.listSessions);
 router.delete('/sessions/:id', authenticate, c.revokeSession);
 router.post('/change-password', authenticate, c.changePassword);
 
-router.get('/me', authenticate, me);
+router.get('/me', authenticate, c.me);
 export const path = '/auth';
 
 export default router;
