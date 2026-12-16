@@ -7,8 +7,12 @@ import { need } from '../../utils/validate.js';
 import { parsePage, paged, dateRange } from '../../utils/query.js';
 import { StockLevel, StockMovement } from './stock.model.js';
 import { addStock, adjustStock, transferStock } from './stock.service.js';
+import { reserveStock, releaseStock, getAvailability } from './reservation.service.js';
+import { findLowStock, stockValuation } from './stock.reports.js';
+
 const router = Router();
 router.use(authenticate);
+
 // GET /api/stock?product=&warehouse= -> abhi ka stock
 router.get('/', authorize('stock.read'), asyncHandler(async (req, res) => {
     const { page, limit, skip } = parsePage(req.query);
@@ -62,5 +66,29 @@ router.post('/transfer', authorize('stock.write'), asyncHandler(async (req, res)
     const level = await transferStock({ ...req.body, userId: req.user._id });
     ok(res, level, 'Transfer ho gaya');
 }));
+
+
+router.get('/low', authorize('stock.read'), asyncHandler(async (req, res) => {
+    ok(res, await findLowStock({ warehouse: req.query.warehouse }));
+}));
+router.get('/valuation', authorize('stock.read'), asyncHandler(async (req, res) => {
+    ok(res, await stockValuation());
+}));
+router.get('/availability', authorize('stock.read'), asyncHandler(async (req, res) => {
+    need(req.query, ['product', 'warehouse']);
+    ok(res, await getAvailability(req.query.product, req.query.warehouse));
+}));
+router.post('/reserve', authorize('stock.write'), asyncHandler(async (req, res) => {
+    need(req.body, ['product', 'warehouse', 'qty']);
+    const level = await reserveStock({ ...req.body, refType: 'MANUAL', userId: req.user._id });
+    ok(res, level, 'Stock reserve ho gaya');
+}));
+router.post('/release', authorize('stock.write'), asyncHandler(async (req, res) => {
+    need(req.body, ['product', 'warehouse', 'qty']);
+    const level = await releaseStock({ ...req.body, refType: 'MANUAL', userId: req.user._id });
+    ok(res, level, 'Reservation hat gayi');
+}));
+
+
 export const path = '/stock';
 export default router;

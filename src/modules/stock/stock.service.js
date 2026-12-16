@@ -1,6 +1,6 @@
 import mongoose from 'mongoose';
 import { ApiError } from '../../utils/ApiError.js';
-import { Product } from '../products/products.model.js';
+import { Product } from '../product/products.model.js';
 import { Warehouse } from '../organization/organization.model.js';
 import { StockLevel, StockMovement } from './stock.model.js';
 // ---------- chhote helpers ----------
